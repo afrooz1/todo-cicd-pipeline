@@ -48,3 +48,18 @@ jobs:
           tags: |
             ghcr.io/afrooz1/todo-cicd-pipeline:${{ github.sha }}
             ghcr.io/afrooz1/todo-cicd-pipeline:latest
+
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error "$HOOK&imgURL=ghcr.io%2Fafrooz1%2Ftodo-cicd-pipeline%3A${{ github.sha }}"
+
+      - name: Smoke test
+        run: |
+          sleep 90
+          curl --fail --retry 10 --retry-delay 15 --retry-all-errors https://todo-cicd-pipeline-latest.onrender.com/api/items
