@@ -54,3 +54,8 @@ When you're done, simply remove the containers by running the following command:
 ```
 docker compose down
 ```
+
+## About this repository
+
+Application based on [docker/getting-started-todo-app](https://github.com/docker/getting-started-todo-app) (Apache-2.0).
+Changes by Afrooz Habib: added a CI pipeline and this note.
