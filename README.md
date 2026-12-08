@@ -1,61 +1,51 @@
-# Getting Started Todo App
+# Todo App CI/CD Pipeline
 
-This project provides a sample todo list application. It demonstrates all of
-the current Docker best practices, ranging from the Compose file, to the
-Dockerfile, to CI (using GitHub Actions), and running tests. It's intended to 
-be well-documented to ensure anyone can come in and easily learn.
+A CI/CD pipeline that tests, containerizes and deploys a React and Node.js to-do app.
 
-## Application architecture
+**Live demo:** https://todo-cicd-pipeline-latest.onrender.com/
 
-![image](https://github.com/docker/getting-started-todo-app/assets/313480/c128b8e4-366f-4b6f-ad73-08e6652b7c4d)
-
-
-This sample application is a simple React frontend that receives data from a
-Node.js backend. 
-
-When the application is packaged and shipped, the frontend is compiled into
-static HTML, CSS, and JS and then bundled with the backend where it is then
-served as static assets. So no... there is no server-side rendering going on
-with this sample app.
-
-During development, since the backend and frontend need different dev tools, 
-they are split into two separate services. This allows [Vite](https://vitejs.dev/) 
-to manage the React app while [nodemon](https://nodemon.io/) works with the 
-backend. With containers, it's easy to separate the development needs!
-
-## Development
-
-To spin up the project, simply install Docker Desktop and then run the following 
-commands:
+## Pipeline
 
 ```
-git clone https://github.com/docker/getting-started-todo-app
-cd getting-started-todo-app
+Push / PR -> Test -> Build image -> Publish (main) -> Deploy (main) -> Smoke test
+```
+
+| Stage | What happens |
+|---|---|
+| Test | Backend tests run on a clean machine |
+| Build | Docker image is built only if tests pass |
+| Publish | Image is tagged with the commit ID and pushed to GitHub Container Registry |
+| Deploy | Render deploys that image |
+| Smoke test | `/api/items` is checked for a response |
+
+## Tech stack
+
+React, Node.js, Express, Docker, GitHub Actions, GitHub Container Registry, Render
+
+## What I solved
+
+- Fixed a test permission error using the `SQLITE_DB_LOCATION` variable
+- Reduced production dependency vulnerabilities from 21 (2 critical) to 1 high (Dec 2026)
+
+## Run locally
+
+Requires Docker with Compose.
+
+```
+git clone https://github.com/afrooz1/todo-cicd-pipeline
+cd todo-cicd-pipeline
 docker compose up --watch
 ```
 
-You'll see several container images get downloaded from Docker Hub and, after a
-moment, the application will be up and running! No need to install or configure
-anything on your machine!
+Open http://localhost
 
-Simply open to [http://localhost](http://localhost) to see the app up and running!
+## Next improvements
 
-Any changes made to either the backend or frontend should be seen immediately
-without needing to rebuild or restart the containers.
+- Automated security scanning
+- Persistent database
+- Deployed version verification
 
-To help with the database, the development stack also includes phpMyAdmin, which
-can be accessed at [http://db.localhost](http://db.localhost) (most browsers will 
-resolve `*.localhost` correctly, so no hosts file changes should be required).
+## Credits
 
-### Tearing it down
-
-When you're done, simply remove the containers by running the following command:
-
-```
-docker compose down
-```
-
-## About this repository
-
-Application based on [docker/getting-started-todo-app](https://github.com/docker/getting-started-todo-app) (Apache-2.0).
-Changes by Afrooz Habib: added a CI pipeline and this note.
+Application from [docker/getting-started-todo-app](https://github.com/docker/getting-started-todo-app), licensed under Apache-2.0.
+My changes: CI/CD pipeline, backend dependency updates and this README.
